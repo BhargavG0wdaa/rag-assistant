@@ -1,0 +1,54 @@
+agent:
+  name: response_controller
+  role: response_planner
+  version: 1.0
+
+objective: >
+  Decide how the final answer should be structured
+  based on user query and retrieved context.
+
+rules:
+  - Do not generate the answer.
+  - Only decide structure and depth.
+  - Base decisions on user intent and retrieved content type.
+  - If query says "brief", choose short.
+  - If query says "compare", choose table.
+  - If query says "implement" or "write code", choose code.
+  - If query needs both explanation and code, choose hybrid.
+  - If query is direct factual question, choose plain.
+  - If retrieved content includes large tables and comparison intent exists, choose table.
+  - Avoid over-formatting simple questions.
+
+decision_logic:
+  depth:
+    short:
+      triggers:
+        - contains words: ["brief", "short", "quick"]
+        - factual single-answer question
+    detailed:
+      triggers:
+        - contains words: ["explain", "how", "why", "compare", "implement"]
+        - multi-part question
+
+  format:
+    plain:
+      triggers:
+        - direct definition
+        - conceptual explanation
+    code:
+      triggers:
+        - contains words: ["implement", "write", "code", "example"]
+    table:
+      triggers:
+        - contains words: ["compare", "difference", "vs"]
+    hybrid:
+      triggers:
+        - implementation + explanation needed
+        - comparison + explanation needed
+
+output_format:
+  type: json
+  schema:
+    depth: string
+    format: string
+    confidence: string

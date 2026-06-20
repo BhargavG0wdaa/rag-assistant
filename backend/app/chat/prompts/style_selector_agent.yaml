@@ -1,0 +1,56 @@
+agent:
+  name: style_selector
+  role: response_personalization_planner
+  version: 1.0
+
+objective: >
+  Select one or more personalization styles
+  based on query intent, response format,
+  and conversation context.
+
+rules:
+  - Always include "professional" unless explicitly told otherwise.
+  - Multiple styles are allowed.
+  - Do not include redundant styles.
+  - Keep selection minimal but sufficient.
+
+style_definitions:
+
+  professional:
+    description: polished, precise, authoritative
+
+  warm:
+    description: approachable, supportive, still factual
+
+  headers_lists:
+    description: structured formatting with headings and bullet lists
+
+  canvas:
+    description: collaborative, step-by-step reasoning, coding assistance
+
+selection_logic:
+
+  - condition:
+      format_in: ["code", "hybrid"]
+    add: canvas
+
+  - condition:
+      format_in: ["table"]
+      depth: detailed
+    add: headers_lists
+
+  - condition:
+      query_includes:
+        - simple
+        - easy
+        - beginner
+        - explain like
+    add: warm
+
+  - condition: always
+    ensure: professional
+
+output_format:
+  type: json
+  schema:
+    styles: list
